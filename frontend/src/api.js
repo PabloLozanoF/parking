@@ -52,6 +52,7 @@ export const api = {
     resumen: () => request('/admin/resumen'),
     reservas: () => request('/admin/reservas'),
     accesos: () => request('/admin/accesos'),
+    barreraEstat: () => request('/barrera/estat'),
     cambiarEstado: (id, estado) => request(`/admin/reservas/${id}`, { method: 'PATCH', body: { estado } }),
     plazas: () => request('/admin/plazas'),
     crearPlaza: (datos) => request('/admin/plazas', { method: 'POST', body: datos }),

@@ -9,6 +9,7 @@ import parkingsRouter from './routes/parkings.js';
 import accesosRouter from './routes/accesos.js';
 import vehiculosRouter from './routes/vehiculos.js';
 import asistenteRouter from './routes/asistente.js';
+import barreraRouter from './routes/barrera.js';
 
 // La aplicación Express sin arrancar: la usan el servidor local (index.js)
 // y la función de Vercel (api/index.js)
@@ -26,6 +27,7 @@ app.use('/api/reservas', reservasRouter);
 app.use('/api/perfil', perfilRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/asistente', asistenteRouter);
+app.use('/api/barrera', barreraRouter);
 
 app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 

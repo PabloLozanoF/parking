@@ -6,3 +6,10 @@ dist/
 .DS_Store
 _copia-*/
 .vercel
+# Sprint 3 (IoT): fitxers amb contrasenyes o generats
+iot/esp32/config.py
+iot/lector/.env
+iot/lector/.venv/
+iot/lector/captures/
+iot/servidor-mqtt/certs/*.key
+__pycache__/

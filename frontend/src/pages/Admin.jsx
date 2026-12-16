@@ -8,6 +8,12 @@ const PLAZA_VACIA = { codigo: '', planta: 0, tipo: 'normal', precio_hora: 2, par
 const MOTIVOS = {
   ok: ['Correcto', 'Correcte', 'OK'], exceso: ['Con retraso', 'Amb retard', 'Late'], sin_reserva: ['Sin reserva', 'Sense reserva', 'No booking'],
   pronto: ['Antes de hora', "Abans d'hora", 'Too early'], dentro: ['Ya dentro', 'Ja a dins', 'Already inside'], no_dentro: ['No estaba dentro', 'No hi era', 'Not inside'],
+  sin_pago: ['Sin pagar', 'Sense pagar', 'Not paid'],
+};
+const ESTATS_BARRERA = {
+  connectada: ['Conectada · cerrada', 'Connectada · tancada', 'Online · closed'], tancada: ['Cerrada', 'Tancada', 'Closed'],
+  obrint: ['Abriendo…', 'Obrint…', 'Opening…'], oberta: ['Abierta', 'Oberta', 'Open'], tancant: ['Cerrando…', 'Tancant…', 'Closing…'],
+  desconnectada: ['Desconectada', 'Desconnectada', 'Offline'], desconeguda: ['Sin datos', 'Sense dades', 'No data'],
 };
 
 export default function Admin() {
@@ -17,6 +23,7 @@ export default function Admin() {
   const [reservas, setReservas] = useState(null);
   const [plazas, setPlazas] = useState([]);
   const [accesos, setAccesos] = useState([]);
+  const [barrera, setBarrera] = useState(null);
   const [parkings, setParkings] = useState([]);
   const [nueva, setNueva] = useState(PLAZA_VACIA);
   const [filtro, setFiltro] = useState('');
@@ -31,6 +38,7 @@ export default function Admin() {
       ]);
       setResumen(r); setReservas(rs); setPlazas(ps); setAccesos(ac); setParkings(pk);
       setNueva((n) => (n.parking_id || !pk.length ? n : { ...n, parking_id: pk[0].id }));
+      api.admin.barreraEstat().then(setBarrera).catch(() => setBarrera(null));
     } catch (e) {
       setError(e.message);
     }
@@ -144,15 +152,25 @@ export default function Admin() {
               </div>
             )}
 
+            {pestana === 'accesos' && barrera && (
+              <div className="card mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
+                <strong>{T('Barrera física', 'Barrera física', 'Physical barrier')} · {barrera.barrera || 'barrera01'}</strong>
+                <span className={`tag ${['oberta', 'obrint'].includes(barrera.estat) ? 'tag-warn' : barrera.estat === 'desconnectada' || barrera.estat === 'desconeguda' ? 'tag-danger' : 'tag-ok'}`}>
+                  {T(...(ESTATS_BARRERA[barrera.estat] || [barrera.estat, barrera.estat, barrera.estat]))}
+                </span>
+                <span className="text-muted">MQTT (TLS): {barrera.mqtt}{barrera.rebut ? ` · ${fecha(barrera.rebut, locale)}` : ''}</span>
+              </div>
+            )}
             {pestana === 'accesos' && (
               <div className="card mt-4 overflow-x-auto p-4">
-                <table className="data tnum min-w-[760px]">
-                  <thead><tr><th>{T('Fecha', 'Data', 'Date')}</th><th>{T('Matrícula', 'Matrícula', 'Plate')}</th><th>{T('Tipo', 'Tipus', 'Type')}</th><th>{T('Resultado', 'Resultat', 'Result')}</th><th>{T('Reserva', 'Reserva', 'Booking')}</th><th>{T('Cliente', 'Client', 'Customer')}</th><th>{T('Extra', 'Extra', 'Extra')}</th></tr></thead>
+                <table className="data tnum min-w-[860px]">
+                  <thead><tr><th>{T('Fecha', 'Data', 'Date')}</th><th>{T('Matrícula', 'Matrícula', 'Plate')}</th><th>{T('Origen', 'Origen', 'Source')}</th><th>{T('Tipo', 'Tipus', 'Type')}</th><th>{T('Resultado', 'Resultat', 'Result')}</th><th>{T('Reserva', 'Reserva', 'Booking')}</th><th>{T('Cliente', 'Client', 'Customer')}</th><th>{T('Extra', 'Extra', 'Extra')}</th></tr></thead>
                   <tbody>
                     {accesos.map((a) => (
                       <tr key={a.id}>
                         <td>{fecha(a.creado_en, locale)}</td>
                         <td><Matricula valor={a.matricula} className="text-xs" /></td>
+                        <td>{a.origen === 'camara' ? `📷 ${T('Cámara', 'Càmera', 'Camera')}${a.dispositivo ? ` · ${a.dispositivo}` : ''}` : 'Web'}</td>
                         <td>{a.tipo === 'salida' ? T('Salida', 'Sortida', 'Exit') : T('Entrada', 'Entrada', 'Entry')}</td>
                         <td><span className={`tag ${a.permitido ? (a.minutos_exceso ? 'tag-warn' : 'tag-ok') : 'tag-danger'}`}>{T(...(MOTIVOS[a.motivo] || [a.motivo]))}</span></td>
                         <td className="font-mono">{a.reserva?.codigo || '—'}</td>
@@ -160,7 +178,7 @@ export default function Admin() {
                         <td className="font-mono">{a.minutos_exceso ? `${a.minutos_exceso} min · ${eur(a.importe_extra)}` : '—'}</td>
                       </tr>
                     ))}
-                    {accesos.length === 0 && <tr><td colSpan={7} className="text-muted">{T('Todavía no hay lecturas de la barrera.', 'Encara no hi ha lectures de la barrera.', 'No barrier readings yet.')}</td></tr>}
+                    {accesos.length === 0 && <tr><td colSpan={8} className="text-muted">{T('Todavía no hay lecturas de la barrera.', 'Encara no hi ha lectures de la barrera.', 'No barrier readings yet.')}</td></tr>}
                   </tbody>
                 </table>
               </div>

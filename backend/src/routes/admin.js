@@ -63,7 +63,7 @@ router.patch('/reservas/:id', asyncHandler(async (req, res) => {
 router.get('/accesos', asyncHandler(async (_req, res) => {
   const { data, error } = await supabase
     .from('accesos')
-    .select('id, matricula, tipo, permitido, motivo, minutos_exceso, importe_extra, creado_en, reserva:reservas(codigo), usuario:perfiles(nombre)')
+    .select('id, matricula, tipo, permitido, motivo, minutos_exceso, importe_extra, creado_en, origen, dispositivo, reserva:reservas(codigo), usuario:perfiles(nombre)')
     .order('creado_en', { ascending: false })
     .limit(200);
   if (error) throw error;

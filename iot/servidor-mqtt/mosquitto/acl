@@ -1,0 +1,28 @@
+# =====================================================================
+#  Tarraco Parkings · Llista de control d'accés (ACL) de Mosquitto
+#  Ubicació: /etc/mosquitto/acl
+#
+#  Topics:
+#    tarraco/barrera/entrada/ordre   aplicatiu → barrera   (obrir entrada)
+#    tarraco/barrera/sortida/ordre   aplicatiu → barrera   (obrir sortida)
+#    tarraco/barrera/estat           barrera   → aplicatiu (connectada, oberta, tancada...)
+#
+#  Tot el que no apareix aquí està PROHIBIT.
+# =====================================================================
+
+# L'aplicatiu (backend de Tarraco Parkings): envia ordres i llegeix l'estat
+user aplicatiu
+topic write tarraco/barrera/entrada/ordre
+topic write tarraco/barrera/sortida/ordre
+topic read  tarraco/barrera/estat
+
+# La barrera (ESP32): només rep ordres i informa del seu estat.
+# NO pot enviar ordres, ni a si mateixa ni a cap altra barrera.
+user barrera01
+topic read  tarraco/barrera/entrada/ordre
+topic read  tarraco/barrera/sortida/ordre
+topic write tarraco/barrera/estat
+
+# Monitorització (per a l'administrador): només pot mirar, no pot obrir
+user monitor
+topic read tarraco/#
