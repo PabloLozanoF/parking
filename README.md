@@ -83,6 +83,10 @@ where id = (select id from auth.users where email = 'TU_EMAIL');
 - **Cookies:** «Solo necesarias» o «Aceptar todas»; se recuerda la elección.
 - **Asistente:** botón abajo a la derecha. Usa Gemini a través del backend (`/api/asistente`), con las tarifas reales de la base de datos. Para activarlo, pon `GEMINI_API_KEY=...` (Google AI Studio → Get API key) en `backend/.env` y reinicia el backend. La clave nunca va en el frontend.
 
+## Sprint 3 (IoT): barrera física con ESP32 y cámara
+
+El lector de matrículas (`iot/lector`), el programa de la ESP32 (`iot/esp32`) y el servidor MQTT con TLS (`iot/servidor-mqtt`) están explicados paso a paso en [`iot/README.md`](iot/README.md). En el backend, la ruta nueva es `POST /api/barrera/lectura` y en Supabase hay que ejecutar `supabase/06_barrera_iot.sql`.
+
 ## Publicar en Vercel
 
 El proyecto ya está preparado: `vercel.json` compila el frontend (`frontend/dist`) y `api/index.js` publica la API de Express como función de Vercel en `/api/...`. Todo queda en el mismo dominio.
