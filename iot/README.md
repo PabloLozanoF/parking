@@ -103,3 +103,21 @@ Imprimiu `lector/matricules_prova.pdf` i, **just abans de la demo o del vídeo**
 | 5678 FGH | Reserva per a més tard | Denegat: encara no és l'hora |
 | 9012 JKL | Sense reserva | Denegat |
 | 2468 RST | Reserva sense pagar | Denegat |
+
+## Servidor MQTT al portàtil (Windows, sense màquina virtual)
+
+La placa i el portàtil es connecten a la mateixa wifi (`dlink`) i Mosquitto corre al mateix portàtil.
+
+1. Instal·leu Mosquitto per a Windows: <https://mosquitto.org/download/> (opcions per defecte).
+2. Els certificats (`certs/ca.crt`, `server.crt`, `server.key`, `ca.der`), les contrasenyes xifrades (`certs/passwd`)
+   i `iot/esp32/config.py` ja estan generats a la carpeta local (no es pugen a GitHub).
+   Les contrasenyes en clar són a `iot/servidor-mqtt/certs/CONTRASENYES-MQTT.txt`.
+3. Amb el portàtil connectat a `dlink`, obriu PowerShell **com a administrador** a la carpeta del projecte:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File iot\servidor-mqtt\windows\iniciar-broker.ps1
+   ```
+   L'script copia la configuració a `C:\ProgramData\TarracoMQTT`, obre el port 8883 al tallafocs,
+   escriu la IP del portàtil a `MQTT_HOST` de `iot/esp32/config.py` i arrenca Mosquitto.
+4. Poseu la contrasenya de la wifi a `WIFI_PASS` de `config.py` i pugeu amb ViperIDE
+   `ca.der`, `config.py`, `barrera.py` i `main.py` a la placa.
+5. El backend es connecta a `mqtts://127.0.0.1:8883` (ja configurat a `backend/.env`).

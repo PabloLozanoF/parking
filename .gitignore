@@ -13,3 +13,5 @@ iot/lector/.venv/
 iot/lector/captures/
 iot/servidor-mqtt/certs/*.key
 __pycache__/
+iot/servidor-mqtt/certs/passwd
+iot/servidor-mqtt/certs/CONTRASENYES-MQTT.txt
